@@ -32,6 +32,19 @@ public class ScoreManager
         faunaIndex = gameManager.Simulation.ModuleRegistry.GetIndex("fauna");
     }
 
+    public ScoreManager(GameManager gameManager, SimulationCore simulation, float score, float eqPoints)
+    {
+        gameManager.OnImpulseApplied += ReduceEQPoints;
+        simulation.OnStepCompleted += AddEQPoints;
+
+        tectonicsModuleIndex = gameManager.Simulation.ModuleRegistry.GetIndex("tectonics");
+        floraIndex = gameManager.Simulation.ModuleRegistry.GetIndex("flora");
+        faunaIndex = gameManager.Simulation.ModuleRegistry.GetIndex("fauna");
+
+        this.score = score;
+        equilibriumPoints = eqPoints;
+    }
+
     private void ReduceEQPoints()
     {
         equilibriumPoints -= GameManager.InputCost;

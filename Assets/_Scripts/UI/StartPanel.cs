@@ -1,28 +1,44 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class StartPanel : MonoBehaviour
 {
-    [SerializeField] private PlanetHeightBaker planetBaker;
+    [SerializeField] private GameManager gameManager;
+    [SerializeField] private PlanetLoadingBlend loadingBlend;
+    [SerializeField] private SaveSlotsContainer saveSlotsContainer;
+    [SerializeField] private Button loadButton; 
 
-    private float startTime;
+    private void Start()
+    {
+        if (SaveManager.GetSlots().Length > 0)
+        {
+            saveSlotsContainer.Setup((value) => LoadSlot(value));
+        }
+        else
+            loadButton.interactable = false;
+    }
 
     public void StartBaking()
     {
-        startTime = Time.unscaledTime;
-        GameManager.OnSimulationStart += PrintBakeTime;
-
-        planetBaker.StartBakeAsync();
-        Debug.Log($"AsyncBaking started!");
+        gameManager.NewPlanet();
         gameObject.SetActive(false);
+        loadingBlend.StartBlend();
     }
 
-    private void OnDestroy()
+    public void Load()
     {
-        GameManager.OnSimulationStart -= PrintBakeTime;
+        saveSlotsContainer.Open();
     }
 
-    private void PrintBakeTime()
+    private void LoadSlot(string slotName)
     {
-        Debug.Log($"AsyncBaking took: {Time.unscaledTime - startTime}");
+        gameManager.LoadPlanet(slotName);
+        gameObject.SetActive(false);
+        loadingBlend.StartBlend();
+    }
+
+    public void Quit()
+    {
+        Application.Quit();
     }
 }

@@ -13,6 +13,7 @@ using UnityEngine;
 public class PlanetHeightBaker : MonoBehaviour
 {
     public event Action OnBakeCompleted;
+    public float Progress => currentProgress;
 
     [Header("Output")]
     public int width = 2048;
@@ -41,6 +42,7 @@ public class PlanetHeightBaker : MonoBehaviour
     Vector2[] octaveOffsets;
     float[] sampleBuffer; // width*height floats
 
+    float currentProgress;
 
     private void OnDestroy()
     {
@@ -49,6 +51,7 @@ public class PlanetHeightBaker : MonoBehaviour
             Destroy(heightTexture);
         }
     }
+
 
     public async void StartBakeAsync()
     {
@@ -75,6 +78,8 @@ public class PlanetHeightBaker : MonoBehaviour
         // First pass: sample noise into buffer and apply bias/contrast
         float minV = float.MaxValue;
         float maxV = float.MinValue;
+
+        var token = destroyCancellationToken;
 
         await Awaitable.BackgroundThreadAsync();
 
@@ -107,6 +112,8 @@ public class PlanetHeightBaker : MonoBehaviour
                 if (elev < minV) minV = elev;
                 if (elev > maxV) maxV = elev;
             }
+            if(y % 8 == 0)
+                currentProgress = y * invH * 0.9f * 0.5f;
         }
 
         // Avoid degenerate case
@@ -129,11 +136,14 @@ public class PlanetHeightBaker : MonoBehaviour
                 Color32 color = new Color32(value, value, value, 255);
                 pixels[y * w + x] = color;
             }
-
+            if (y % 8 == 0)
+                currentProgress = 0.5f + y * invH * 0.9f;
         }
 
         await Awaitable.MainThreadAsync();
-        destroyCancellationToken.ThrowIfCancellationRequested();
+
+        if (token.IsCancellationRequested)
+            return;
 
         heightTexture.SetPixels32(pixels);
         heightTexture.Apply(generateMipmaps, false);
@@ -141,7 +151,7 @@ public class PlanetHeightBaker : MonoBehaviour
         if (targetMaterial != null && !string.IsNullOrEmpty(materialTextureProperty))
             targetMaterial.SetTexture(materialTextureProperty, heightTexture);
 
-
+        currentProgress = 1;
         Debug.Log($"PlanetHeightBaker_Normalized: Bake complete ({width}x{height}). min={minV:F4} max={maxV:F4}");
         OnBakeCompleted?.Invoke();
     }
@@ -173,4 +183,10 @@ public class PlanetHeightBaker : MonoBehaviour
 
     // expose texture
     public Texture2D GetHeightTexture() => heightTexture;
+
+    public void SetTexture(Texture2D planetTexture)
+    {
+        if (targetMaterial != null && !string.IsNullOrEmpty(materialTextureProperty))
+            targetMaterial.SetTexture(materialTextureProperty, planetTexture);
+    }
 }

@@ -22,6 +22,21 @@ public class PlanetVisual : MonoBehaviour
 
     private void Start()
     {
+        GameManager.OnSimulationStart += SetUp;
+    }
+
+    private void OnDestroy()
+    {
+        if(gameManager.Simulation != null)
+        {
+            gameManager.Simulation.OnStepCompleted -= UpdateVisual;
+        }
+
+        GameManager.OnSimulationStart += SetUp;
+    }
+
+    private void SetUp()
+    {
         waterId = gameManager.Simulation.ModuleRegistry.GetIndex("water");
         temperatureId = gameManager.Simulation.ModuleRegistry.GetIndex("temperature");
         floraId = gameManager.Simulation.ModuleRegistry.GetIndex("flora");
@@ -29,11 +44,6 @@ public class PlanetVisual : MonoBehaviour
         waterModule = gameManager.Simulation.ModuleRegistry.Modules[waterId] as WaterModule;
 
         gameManager.Simulation.OnStepCompleted += UpdateVisual;
-    }
-
-    private void OnDestroy()
-    {
-        gameManager.Simulation.OnStepCompleted -= UpdateVisual;
     }
 
     private void UpdateVisual(SystemState state, ModuleOutput output)

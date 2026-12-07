@@ -46,6 +46,18 @@ namespace CodependantModules.Simulation
             }
         }
 
+        public string[] GetModuleIds()
+        {
+            string[] ids = new string[_configs.Count];
+
+            for (int i = 0; i < _configs.Count; i++)
+            {
+                ids[i] = _configs[i].Metadata.Id;
+            }
+
+            return ids;
+        }
+
         // register module, call Init so module can register names
         private void Register(IModuleConfig module, int seed = 0)
         {

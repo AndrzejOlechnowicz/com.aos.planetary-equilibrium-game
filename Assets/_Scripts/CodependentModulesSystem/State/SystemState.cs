@@ -16,7 +16,7 @@ namespace CodependantModules.Simulation
         public double Time => time;
         public int Step => step;
 
-        private float[] Values; // length == stateCount
+        private float[] values; // length == stateCount
 
         // meta
         private double time;
@@ -26,7 +26,7 @@ namespace CodependantModules.Simulation
         public SystemState(int stateCount, double time = 0.0, float dt = 0.02f, int step = 0)
         {
             if (stateCount <= 0) throw new ArgumentException("stateCount must be > 0");
-            Values = new float[stateCount];
+            values = new float[stateCount];
             this.time = time;
             dT = dt;
             this.step = step;
@@ -34,24 +34,29 @@ namespace CodependantModules.Simulation
 
         public SystemState(float[] values, double time = 0.0, float dt = 0.02f, int step = 0)
         {
-            Values = new float[values.Length];
+            this.values = new float[values.Length];
 
             for (int i = 0; i < values.Length; i++)
             {
-                Values[i] = values[i];
+                this.values[i] = values[i];
             }
             this.time = time;
             dT = dt;
             this.step = step;
         }
 
-        public int Length => Values?.Length ?? 0;
+        public SystemState(SystemState state)
+        {
+            new SystemState(state.values, state.Time, state.DeltaTime, state.Step);
+        }
+
+        public int Length => values?.Length ?? 0;
         public float Get(int index)
         {
-            if (index < 0 || index >= Values.Length)
+            if (index < 0 || index >= values.Length)
                 return 0;
 
-            return Values[index];
+            return values[index];
         }
         public SystemState WithValues(float[] values)
         {
@@ -71,15 +76,15 @@ namespace CodependantModules.Simulation
                 step != other.step)
                 return false;
 
-            if (Values == null || other.Values == null)
-                return Values == other.Values;
+            if (values == null || other.values == null)
+                return values == other.values;
 
-            if (Values.Length != other.Values.Length)
+            if (values.Length != other.values.Length)
                 return false;
 
-            for (int i = 0; i < Values.Length; i++)
+            for (int i = 0; i < values.Length; i++)
             {
-                if (Values[i] != other.Values[i])
+                if (values[i] != other.values[i])
                     return false;
             }
 
@@ -99,9 +104,9 @@ namespace CodependantModules.Simulation
             hash.Add(dT);
             hash.Add(step);
 
-            if (Values != null)
+            if (values != null)
             {
-                foreach (var value in Values)
+                foreach (var value in values)
                     hash.Add(value);
             }
 
@@ -123,10 +128,10 @@ namespace CodependantModules.Simulation
         /// </summary>
         public SystemState WithImpulse(int index, float magnitude)
         {
-            float[] values = new float[Values.Length];
+            float[] values = new float[this.values.Length];
 
-            for (int i = 0; i < Values.Length; i++)
-                values[i] = Values[i];
+            for (int i = 0; i < this.values.Length; i++)
+                values[i] = this.values[i];
 
             values[index] = Mathf.Clamp01(values[index] + magnitude);
 
@@ -138,10 +143,10 @@ namespace CodependantModules.Simulation
         /// </summary>
         public SystemState Clamped()
         {
-            float[] values = new float[Values.Length];
+            float[] values = new float[this.values.Length];
 
-            for (int i = 0; i < Values.Length; i++)
-                values[i] = Mathf.Clamp01(Values[i]);
+            for (int i = 0; i < this.values.Length; i++)
+                values[i] = Mathf.Clamp01(this.values[i]);
 
             return Copy(values: values);
         }
@@ -154,7 +159,7 @@ namespace CodependantModules.Simulation
         private SystemState Copy(float[] values = null, double? time = null, float? dt = null, int? step = null)
         {
             return new SystemState(
-                values ?? (float[])Values.Clone(),
+                values ?? (float[])this.values.Clone(),
                 time ?? this.time,
                 dt ?? dT,
                 step ?? this.step);

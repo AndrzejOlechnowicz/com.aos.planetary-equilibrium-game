@@ -17,6 +17,21 @@ public class PlanetStateInfoPanel : MonoBehaviour
 
     private void Start()
     {
+        GameManager.OnSimulationStart += SetUpPanel;
+    }
+
+    private void OnDestroy()
+    {
+        if (gameManager.Simulation != null)
+        {
+            gameManager.Simulation.OnStepCompleted -= UpdateInfo;
+        }
+
+        GameManager.OnSimulationStart -= SetUpPanel;
+    }
+
+    private void SetUpPanel()
+    {
         gameManager.Simulation.OnStepCompleted += UpdateInfo;
 
         waterModuleIndex = gameManager.Simulation.ModuleRegistry.GetIndex("water");
@@ -30,11 +45,6 @@ public class PlanetStateInfoPanel : MonoBehaviour
 
             moduleInfo.SetIcon(icon);
         }
-    }
-
-    private void OnDestroy()
-    {
-        gameManager.Simulation.OnStepCompleted -= UpdateInfo;
     }
 
     private void UpdateInfo(SystemState planet, ModuleOutput stateDeltas)

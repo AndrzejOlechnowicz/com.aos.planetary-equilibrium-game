@@ -21,15 +21,25 @@ public class AtmosphereVisual : MonoBehaviour
 
     private void Start()
     {
-        oxygenId = gameManager.Simulation.ModuleRegistry.GetIndex("oxygen");
-        ghgId = gameManager.Simulation.ModuleRegistry.GetIndex("ghg");
-
-        gameManager.Simulation.OnStepCompleted += UpdateVisual;
+        GameManager.OnSimulationStart += SetUp;
     }
 
     private void OnDestroy()
     {
-        gameManager.Simulation.OnStepCompleted -= UpdateVisual;
+        if (gameManager.Simulation != null)
+        {
+            gameManager.Simulation.OnStepCompleted -= UpdateVisual;
+        }
+
+        GameManager.OnSimulationStart -= SetUp;
+    }
+
+    private void SetUp()
+    {
+        oxygenId = gameManager.Simulation.ModuleRegistry.GetIndex("oxygen");
+        ghgId = gameManager.Simulation.ModuleRegistry.GetIndex("ghg");
+
+        gameManager.Simulation.OnStepCompleted += UpdateVisual;
     }
 
     private void UpdateVisual(SystemState state, ModuleOutput output)

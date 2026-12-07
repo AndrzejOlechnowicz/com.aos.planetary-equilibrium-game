@@ -28,7 +28,7 @@ public class ModuleInfoUI : MonoBehaviour
         
 
         var newState = GetDerivativeState(derivative);
-        moduleText.SetText(state + $"| {derivative:n4}, derivative state: {newState}");
+        moduleText.SetText(state);// + $"| {derivative:n4}, derivative state: {newState}");
         if (newState != lastState)
         {
             DerivativeIconAnim(newState);

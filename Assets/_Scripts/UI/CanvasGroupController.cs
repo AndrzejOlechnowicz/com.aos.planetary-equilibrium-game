@@ -10,12 +10,12 @@ namespace UI
 
         protected override void FadeInAnimation(float animationTime)
         {
-            _group.DOFade(0f, animationTime).SetUpdate(true);
+            _group.DOFade(0f, animationTime).SetUpdate(true).OnComplete(() => Disable());
         }
 
         protected override void FadeOutAnimation(float animationTime)
         {
-            _group.DOFade(1f, animationTime).SetUpdate(true);
+            _group.DOFade(1f, animationTime).SetUpdate(true).OnComplete(() => Enable());
         }
     }
 }

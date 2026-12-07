@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlanetLoadingBlend : MonoBehaviour
 {
@@ -9,14 +10,16 @@ public class PlanetLoadingBlend : MonoBehaviour
 
     [SerializeField] private CanvasGroupController canvasGroupController;
     [SerializeField] private TextMeshProUGUI loadingText;
+    [SerializeField] private Image progressImage; 
 
-    private Coroutine textCoro;
+    
 
-    private void Start()
+    public void StartBlend()
     {
         GameManager.OnSimulationStart += Hide;
         loadingText.SetText("Finding suitable planet...");
-        textCoro = StartCoroutine(LoadingTextAnimCoro());
+        StartCoroutine(LoadingTextAnimCoro());
+        StartCoroutine(ProgressBarAnimCoro());
     }
 
     private void OnDestroy()
@@ -26,16 +29,18 @@ public class PlanetLoadingBlend : MonoBehaviour
 
     private void Hide()
     {
-        //StartCoroutine(HideWithDelay());
-        StopCoroutine(textCoro);
+        StopAllCoroutines();
         canvasGroupController.FadeIn(0.25f);
     }
 
-    private IEnumerator HideWithDelay()
+    private IEnumerator ProgressBarAnimCoro()
     {
-        yield return new WaitForSecondsRealtime(0.1f);
-        StopCoroutine(textCoro);
-        canvasGroupController.FadeIn(0.25f);
+        while (gameManager.BakeProgress < 1)
+        {
+            yield return null;
+
+            progressImage.fillAmount = gameManager.BakeProgress;
+        }
     }
 
     private IEnumerator LoadingTextAnimCoro()

@@ -3,7 +3,7 @@ using CodependantModules.Simulation;
 using System;
 
 [CreateAssetMenu(menuName = "Planetary/Values/State")]
-public class SavedState : ScriptableObject
+public class InitialState : ScriptableObject
 {
     [SerializeField] private ModuleWithInitialValue[] modules;
 

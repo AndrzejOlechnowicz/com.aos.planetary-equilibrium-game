@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e73b2d1d2979d9f4e9fb609c24083f5a, type: 3}
-  m_Name: Tectonics Module
+  m_Name: tectonics
   m_EditorClassIdentifier: Assembly-CSharp::PlanetaryEquilibrium.Simulation.TectonicsModule
   metadata:
     Id: tectonics

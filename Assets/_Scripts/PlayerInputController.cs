@@ -13,12 +13,17 @@ public class PlayerInputController : MonoBehaviour
 
     private void Start()
     {
+        GameManager.OnSimulationStart += SetUp;
+    }
+
+    private void SetUp()
+    {
         buttons = new PlayerInputButton[gameManager.Simulation.ModuleRegistry.Count];
 
-        for(int i = 0; i < gameManager.Simulation.ModuleRegistry.Count; i++)
+        for (int i = 0; i < gameManager.Simulation.ModuleRegistry.Count; i++)
         {
             var button = Instantiate(buttonPrefab, transform);
-            button.SetUp(gameManager.Simulation.ModuleRegistry.Modules[i], i,(i) => gameManager.ApplyImpulse(i));
+            button.SetUp(gameManager.Simulation.ModuleRegistry.Modules[i], i, (i) => gameManager.ApplyImpulse(i));
             buttons[i] = button;
         }
 
@@ -31,7 +36,11 @@ public class PlayerInputController : MonoBehaviour
 
     private void OnDestroy()
     {
-        gameManager.Simulation.OnStepCompleted -= OnSimulationStep;
+        if(gameManager.Simulation != null)
+        {
+            gameManager.Simulation.OnStepCompleted -= OnSimulationStep;
+        }
+        
         gameManager.OnImpulseApplied -= UpdateCostLabel;
     }
 
